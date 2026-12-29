@@ -13,7 +13,7 @@
       --bg: #F7F5F0;
       --surface: #FFFFFF;
       --surface-subtle: #FAF8F4;
-      --border: #E4DFD5;
+      --border: #E4DFD5;ƒ
       --text: #1E1D1A;
       --text-secondary: #6E6A61;
       --text-muted: #9C978C;
@@ -202,24 +202,30 @@
       min-height: 0;
     }
 
-    .avatar-frame {
+   .avatar-frame {
       flex: 1;
       min-height: 160px;
       border-radius: 16px;
       background: var(--surface-subtle);
       border: 1px solid var(--border);
       overflow: hidden;
-      display: grid;
-      place-items: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       color: var(--accent);
       font-size: 64px;
       font-weight: 700;
+      position: relative;
     }
 
     .avatar-frame img {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
+      object-position: center;
+      display: block;
     }
 
     .baby-meta {
@@ -820,7 +826,7 @@
         <div class="card detail-card">
           <div class="detail-head">
             <div class="detail-title" id="detailTitle">喂奶明细 · 按时间排序</div>
-            <div class="detail-hint">上下滑动查看 · 无删除键防误触</div>
+            <div class="detail-hint">上下滑动查看</div>
           </div>
           <div class="detail-list" id="detailList"></div>
         </div>
@@ -1167,7 +1173,7 @@
       const listEl = document.getElementById('detailList');
       const titleEl = document.getElementById('detailTitle');
       const rows = activeTab === 'milk' ? milkEvents : poopEvents;
-      titleEl.textContent = activeTab === 'milk' ? '喂奶明细 · 按时间排序' : '便便明细 · 按时间排序';
+      titleEl.textContent = activeTab === 'milk' ? '喂奶明细' : '便便明细';
 
       if (rows.length === 0) {
         listEl.innerHTML = `<div class="empty-state">${activeTab === 'milk' ? '这一天还没有喂奶记录' : '这一天还没有便便记录'}</div>`;
