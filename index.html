@@ -1037,6 +1037,8 @@
 
   <script>
     const STORAGE_KEY = 'zhenzhen_board_v3_bm';
+    const UNDO_STORAGE_KEY = 'zhenzhen_board_v3_undo';
+    const UNDO_LIMIT = 100;
     const weekMap = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
 
     const dateKey = (d = new Date()) =>
@@ -1075,16 +1077,30 @@
       }
     }
 
+    function loadUndoStack() {
+      try {
+        const raw = localStorage.getItem(UNDO_STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed.slice(-UNDO_LIMIT) : [];
+      } catch {
+        return [];
+      }
+    }
+
     let state = loadState();
     let selectedKey = dateKey();
     let activeTab = 'milk';
-    let lastAction = null;
-    let undoTimer = null;
+    let undoStack = loadUndoStack();
     let draftConfig = null;
     let selectedBreastMin = 10;
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function saveUndoStack() {
+      localStorage.setItem(UNDO_STORAGE_KEY, JSON.stringify(undoStack.slice(-UNDO_LIMIT)));
     }
 
     function ensureDay(key) {
@@ -1111,14 +1127,12 @@
       showToast._t = setTimeout(() => el.classList.remove('show'), 1800);
     }
 
-    function armUndo(dayKey, id) {
-      lastAction = { dayKey, id };
-      document.getElementById('undoBtn').classList.add('active');
-      clearTimeout(undoTimer);
-      undoTimer = setTimeout(() => {
-        lastAction = null;
-        document.getElementById('undoBtn').classList.remove('active');
-      }, 30000);
+    function syncUndoButton() {
+      const hasValidUndo = undoStack.some(item => {
+        const day = state.days[item.dayKey];
+        return day && (day.events || []).some(e => e.id === item.event?.id);
+      });
+      document.getElementById('undoBtn').classList.toggle('active', hasValidUndo);
     }
 
     function addEvent(type, value, label, isBreast = false) {
@@ -1135,8 +1149,11 @@
       };
       day.events.push(ev);
       if (type === 'ad') day.adDoneAt = now;
+      undoStack.push({ dayKey: key, event: { ...ev } });
+      if (undoStack.length > UNDO_LIMIT) undoStack = undoStack.slice(-UNDO_LIMIT);
       saveState();
-      armUndo(key, ev.id);
+      saveUndoStack();
+      syncUndoButton();
       if (type === 'milk') activeTab = 'milk';
       if (type === 'poop') activeTab = 'poop';
       render();
@@ -1144,22 +1161,27 @@
     }
 
     function undoLast() {
-      if (!lastAction) return;
-      const { dayKey, id } = lastAction;
-      const day = ensureDay(dayKey);
-      const target = day.events.find(e => e.id === id);
-      if (target) {
-        day.events = day.events.filter(e => e.id !== id);
-        if (target.type === 'ad') {
-          const prevAd = day.events.filter(e => e.type === 'ad').slice(-1)[0];
-          day.adDoneAt = prevAd ? prevAd.ts : null;
+      while (undoStack.length > 0) {
+        const { dayKey, event } = undoStack.pop();
+        const day = state.days[dayKey];
+        if (!day) continue;
+        const exists = day.events.some(e => e.id === event.id);
+        if (!exists) continue;
+
+        day.events = day.events.filter(e => e.id !== event.id);
+        if (event.type === 'ad') {
+          const remainingAds = day.events.filter(e => e.type === 'ad').sort((a, b) => b.ts - a.ts);
+          day.adDoneAt = remainingAds[0] ? remainingAds[0].ts : null;
         }
         saveState();
-        showToast('已撤销上一条记录');
+        saveUndoStack();
+        syncUndoButton();
+        render();
+        showToast(`已撤销：${event.label}`);
+        return;
       }
-      lastAction = null;
-      document.getElementById('undoBtn').classList.remove('active');
-      render();
+      saveUndoStack();
+      syncUndoButton();
     }
 
     function getLatestMilkTs() {
@@ -1283,6 +1305,7 @@
           </div>
         `).join('');
       }
+      syncUndoButton();
     }
 
     function exportBackup() {
@@ -1472,8 +1495,9 @@
     document.getElementById('resetDayBtn').addEventListener('click', () => {
       if (!confirm('确定清空当前日期的所有记录？')) return;
       state.days[selectedKey] = { events: [], adDoneAt: null };
-      lastAction = null;
-      document.getElementById('undoBtn').classList.remove('active');
+      undoStack = undoStack.filter(item => item.dayKey !== selectedKey);
+      saveUndoStack();
+      syncUndoButton();
       saveState();
       closeSettings();
       render();
