@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="真真带娃看板" />
+  <title>真真 · 家庭带娃看板</title>
+  <style>
+    :root {
+      /* 暖宣纸陶土（日间默认） */
+      --bg: #F7F5F0;
+      --surface: #FFFFFF;
+      --surface-subtle: #FAF8F4;
+      --border: #E4DFD5;
+      --text: #1E1D1A;
+      --text-secondary: #6E6A61;
+      --text-muted: #9C978C;
+      --accent: #C85A32;
+      --accent-soft: #F9EAE3;
+      --accent-border: #ECC8BA;
+      --sage: #4F7C67;
+      --sage-soft: #EAF2EE;
+      --amber: #9A6700;
+      --amber-soft: #FCF3E0;
+      --amber-border: #EBD6A7;
+      --danger: #B93829;
+      --scrollbar: #D4CEC2;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --shadow: 0 8px 26px rgba(30, 29, 26, 0.04);
+    }
+
+    [data-theme="dark"] {
+      /* 夜幕画廊（自动夜间） */
+      --bg: #121417;
+      --surface: #1B1E23;
+      --surface-subtle: #22262D;
+      --border: #2B3038;
+      --text: #ECEAE4;
+      --text-secondary: #A6A39B;
+      --text-muted: #6F6D66;
+      --accent: #D6B47A;
+      --accent-soft: #2A251B;
+      --accent-border: #594A30;
+      --sage: #4B7562;
+      --sage-soft: #1E2C25;
+      --amber: #E0A44B;
+      --amber-soft: #2B2418;
+      --amber-border: #5B4828;
+      --danger: #D96556;
+      --scrollbar: #3C434E;
+      --shadow: none;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
+      overflow: hidden;
+      user-select: none;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .app {
+      height: 100dvh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 16px;
+      padding: max(16px, env(safe-area-inset-top)) max(22px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left));
+    }
+
+    /* 顶部栏 */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 2px 4px;
+    }
+
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .clock {
+      font-size: clamp(30px, 3.8vw, 44px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    .date-switcher {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 6px;
+    }
+
+    .nav-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 18px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .nav-btn:disabled { opacity: 0.3; cursor: default; }
+
+    .date-label {
+      font-size: 15px;
+      font-weight: 600;
+      padding: 0 8px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .today-pill {
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .today-pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pill-btn:active { transform: scale(0.97); }
+
+    /* 主体：方案1 杂志分栏 */
+    .main {
+      display: grid;
+      grid-template-columns: 33% 1fr;
+      gap: 18px;
+      min-height: 0;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      min-height: 0;
+    }
+
+    /* 左栏：大肖像 + 维生素 AD 整卡变色 */
+    .left-col {
+      display: grid;
+      grid-template-rows: 1fr auto;
+      gap: 14px;
+      min-height: 0;
+    }
+
+    .portrait-card {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 0;
+    }
+
+    .avatar-frame {
+      flex: 1;
+      min-height: 160px;
+      border-radius: 16px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      font-size: 64px;
+      font-weight: 700;
+    }
+
+    .avatar-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .baby-meta {
+      padding: 0 2px;
+    }
+
+    .baby-name {
+      font-size: 28px;
+      font-weight: 700;
+      margin: 0 0 4px;
+      letter-spacing: -0.02em;
+    }
+
+    .baby-age {
+      font-size: 14px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .ad-card {
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .ad-card.done {
+      background: var(--sage);
+      border-color: var(--sage);
+      color: #FFFFFF;
+    }
+
+    .ad-title {
+      font-size: 15px;
+      font-weight: 600;
+      opacity: 0.9;
+      margin-bottom: 4px;
+    }
+
+    .ad-status {
+      font-size: 22px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ad-card:not(.done) .ad-status { color: var(--text-secondary); }
+
+    .ad-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      font-weight: 700;
+      flex-shrink: 0;
+      border: 1.5px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .ad-card.done .ad-badge {
+      background: rgba(255, 255, 255, 0.92);
+      border-color: transparent;
+      color: var(--sage);
+    }
+
+    /* 右栏：优先级重排 */
+    .right-col {
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      gap: 14px;
+      min-height: 0;
+    }
+
+    /* 第一优先级：距上次喂奶 + 2.5h 进度条 */
+    .elapsed-card {
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .elapsed-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .elapsed-label {
+      font-size: 15px;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .elapsed-target {
+      font-size: 14px;
+      color: var(--text-muted);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .elapsed-value {
+      font-size: clamp(34px, 4.2vw, 50px);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.05;
+    }
+
+    .elapsed-value.overdue { color: var(--accent); }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 0.4s ease, background 0.3s ease;
+    }
+
+    .progress-fill.overdue { background: var(--danger); }
+
+    /* 双卡统计（可点击展开明细） */
+    .summary-row {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 14px;
+    }
+
+    .summary-card {
+      padding: 18px 22px;
+      cursor: pointer;
+      border: 1.5px solid var(--border);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .summary-card.active {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    .summary-label {
+      font-size: 14px;
+      color: var(--text-secondary);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .summary-value-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .summary-value {
+      font-size: clamp(28px, 3vw, 38px);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    .summary-unit {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .summary-sub {
+      font-size: 14px;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-left: 2px;
+    }
+
+    /* 可滑动明细区（无删除键，防误触） */
+    .detail-card {
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .detail-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .detail-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .detail-hint {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .detail-list {
+      flex: 1;
+      overflow-y: auto;
+      padding-right: 10px;
+      min-height: 0;
+    }
+
+    .detail-list::-webkit-scrollbar { width: 6px; }
+    .detail-list::-webkit-scrollbar-track { background: transparent; }
+    .detail-list::-webkit-scrollbar-thumb {
+      background: var(--scrollbar);
+      border-radius: 999px;
+    }
+
+    .detail-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 4px;
+      border-bottom: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .detail-row:last-child { border-bottom: none; }
+
+    .detail-time {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .detail-val {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .empty-state {
+      height: 100%;
+      min-height: 90px;
+      display: grid;
+      place-items: center;
+      color: var(--text-muted);
+      font-size: 15px;
+    }
+
+    /* 底部超大操作栏 */
+    .dock {
+      display: grid;
+      grid-template-columns: 1.35fr 1.15fr 1fr 0.85fr auto;
+      gap: 12px;
+    }
+
+    .action-btn {
+      height: 70px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      font-size: 21px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .action-btn:active { transform: scale(0.97); }
+    .btn-milk-main { background: var(--accent); color: #fff; }
+    [data-theme="dark"] .btn-milk-main { color: #18140E; }
+
+    .btn-milk-alt {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent-border);
+    }
+
+    .btn-poop {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border-color: var(--amber-border);
+    }
+
+    .btn-custom {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+      font-size: 18px;
+    }
+
+    .btn-undo {
+      padding: 0 22px;
+      background: var(--surface);
+      color: var(--text-secondary);
+      border-color: var(--border);
+      font-size: 16px;
+      opacity: 0.42;
+      pointer-events: none;
+    }
+
+    .btn-undo.active {
+      opacity: 1;
+      pointer-events: auto;
+      border-color: var(--text);
+      color: var(--text);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 102px;
+      transform: translateX(-50%) translateY(10px);
+      background: var(--text);
+      color: var(--bg);
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 60;
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* 设置 & 补记弹窗 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 18, 15, 0.42);
+      backdrop-filter: blur(4px);
+      display: none;
+      place-items: center;
+      z-index: 100;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open { display: grid; }
+
+    .modal {
+      width: min(560px, 100%);
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-header h3 { margin: 0; font-size: 20px; }
+
+    .close-x {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 24px;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .section-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-group:first-of-type { padding-top: 0; border-top: none; }
+
+    .group-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .setting-row label {
+      font-size: 14px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .setting-input {
+      width: 240px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      padding: 0 12px;
+      font-size: 15px;
+    }
+
+    .stepper {
+      width: 240px;
+      height: 40px;
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      align-items: center;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      padding: 0 6px 0 12px;
+      gap: 4px;
+    }
+
+    .stepper span { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+    .stepper button {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .segmented {
+      display: inline-grid;
+      grid-template-columns: repeat(3, 1fr);
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      border-radius: 999px;
+      padding: 3px;
+      width: 240px;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 0;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .segmented button.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    [data-theme="dark"] .segmented button.active { color: #18140E; }
+
+    .data-links {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 6px;
+    }
+
+    .link-btn {
+      border: none;
+      background: transparent;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text);
+      padding: 4px 0;
+    }
+
+    .link-btn.danger { color: var(--danger); }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      padding-top: 8px;
+    }
+
+    .btn-save {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 22px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    [data-theme="dark"] .btn-save { color: #18140E; }
+
+    @media (max-width: 900px) {
+      html, body { overflow: auto; }
+      .app { height: auto; min-height: 100dvh; }
+      .main { grid-template-columns: 1fr; }
+      .left-col { grid-template-rows: auto auto; }
+      .avatar-frame { min-height: 220px; }
+      .dock { grid-template-columns: 1fr 1fr; }
+      .btn-undo { grid-column: span 2; height: 52px; }
+      .setting-row { flex-direction: column; align-items: stretch; gap: 6px; }
+      .setting-input, .stepper, .segmented { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="top-left">
+        <div class="clock" id="clock">--:--</div>
+        <div class="date-switcher">
+          <button class="nav-btn" id="prevDayBtn" aria-label="前一天">‹</button>
+          <span class="date-label" id="dateLabel">--月--日</span>
+          <button class="nav-btn" id="nextDayBtn" aria-label="后一天">›</button>
+        </div>
+        <button class="today-pill active" id="todayBtn">今日</button>
+      </div>
+      <div class="topbar-actions">
+        <button class="pill-btn" id="exportBtn">导出备份</button>
+        <button class="pill-btn" id="settingsBtn">设置</button>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- 左栏 -->
+      <section class="left-col">
+        <div class="card portrait-card">
+          <div class="avatar-frame" id="avatarFrame">真</div>
+          <div class="baby-meta">
+            <h1 class="baby-name" id="babyName">真真</h1>
+            <div class="baby-age" id="babyAge">点击右上角设置出生日期</div>
+          </div>
+        </div>
+
+        <div class="card ad-card" id="adCard">
+          <div>
+            <div class="ad-title">维生素 AD</div>
+            <div class="ad-status" id="adStatus">未打卡</div>
+          </div>
+          <div class="ad-badge" id="adBadge">✓</div>
+        </div>
+      </section>
+
+      <!-- 右栏 -->
+      <section class="right-col">
+        <div class="card elapsed-card">
+          <div class="elapsed-top">
+            <div class="elapsed-label">距上次喂奶</div>
+            <div class="elapsed-target" id="elapsedTarget">目标 2.5 小时</div>
+          </div>
+          <div class="elapsed-value" id="elapsedValue">暂无记录</div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+
+        <div class="summary-row">
+          <div class="card summary-card active" id="milkTabCard">
+            <div class="summary-label" id="milkTabLabel">今日喂奶总量</div>
+            <div class="summary-value-row">
+              <span class="summary-value" id="milkTotal">0</span>
+              <span class="summary-unit">ml</span>
+              <span class="summary-sub" id="milkCountSub">0 次</span>
+            </div>
+          </div>
+          <div class="card summary-card" id="poopTabCard">
+            <div class="summary-label" id="poopTabLabel">今日便便</div>
+            <div class="summary-value-row">
+              <span class="summary-value" id="poopCount">0</span>
+              <span class="summary-unit">次</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card detail-card">
+          <div class="detail-head">
+            <div class="detail-title" id="detailTitle">喂奶明细 · 按时间排序</div>
+            <div class="detail-hint">上下滑动查看 · 无删除键防误触</div>
+          </div>
+          <div class="detail-list" id="detailList"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="dock">
+      <button class="action-btn btn-milk-main" id="milkMainBtn">+150 ml</button>
+      <button class="action-btn btn-milk-alt" id="milkAltBtn">+120 ml</button>
+      <button class="action-btn btn-poop" id="poopBtn">记便便</button>
+      <button class="action-btn btn-custom" id="customBtn">补记</button>
+      <button class="action-btn btn-undo" id="undoBtn">撤销</button>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- 设置面板 -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>看板设置</h3>
+        <button class="close-x" id="closeSettingsX">×</button>
+      </div>
+
+      <div class="section-group">
+        <div class="group-title">宝宝档案</div>
+        <div class="setting-row">
+          <label>宝宝昵称</label>
+          <input class="setting-input" id="inputName" type="text" placeholder="真真" />
+        </div>
+        <div class="setting-row">
+          <label>出生日期</label>
+          <input class="setting-input" id="inputBirth" type="date" />
+        </div>
+        <div class="setting-row">
+          <label>上传头像</label>
+          <div style="display:flex; gap:8px; width:240px;">
+            <input id="inputAvatar" type="file" accept="image/*" style="display:none;" />
+            <button class="pill-btn" style="flex:1;" id="uploadAvatarBtn">选择图片</button>
+            <button class="pill-btn" id="clearAvatarBtn">清除</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-group">
+        <div class="group-title">喂养默认值</div>
+        <div class="setting-row">
+          <label>主按钮奶量</label>
+          <div class="stepper">
+            <span id="valMilkMain">150 ml</span>
+            <button type="button" data-step="milkMain" data-delta="-10">−</button>
+            <button type="button" data-step="milkMain" data-delta="10">+</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <label>副按钮奶量</label>
+          <div class="stepper">
+            <span id="valMilkAlt">120 ml</span>
+            <button type="button" data-step="milkAlt" data-delta="-10">−</button>
+            <button type="button" data-step="milkAlt" data-delta="10">+</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <label>喂奶间隔目标</label>
+          <div class="stepper">
+            <span id="valInterval">2.5 小时</span>
+            <button type="button" data-step="intervalHours" data-delta="-0.5">−</button>
+            <button type="button" data-step="intervalHours" data-delta="0.5">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-group">
+        <div class="group-title">外观与数据</div>
+        <div class="setting-row">
+          <label>日夜模式</label>
+          <div class="segmented" id="themeSegmented">
+            <button type="button" data-mode="auto">自动</button>
+            <button type="button" data-mode="light">日间</button>
+            <button type="button" data-mode="dark">夜间</button>
+          </div>
+        </div>
+        <div class="data-links">
+          <button class="link-btn" id="modalExportBtn">导出备份</button>
+          <button class="link-btn danger" id="resetDayBtn">清空当前日期记录</button>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="pill-btn" id="closeSettingsBtn">取消</button>
+        <button class="btn-save" id="saveSettingsBtn">保存设置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 补记弹窗 -->
+  <div class="modal-backdrop" id="customModal">
+    <div class="modal" style="width:min(420px, 100%);">
+      <div class="modal-header">
+        <h3>补记喂奶 (ml)</h3>
+        <button class="close-x" id="closeCustomX">×</button>
+      </div>
+      <div class="setting-row">
+        <label>奶量 (ml)</label>
+        <input class="setting-input" id="inputCustomMl" type="number" min="10" max="500" step="10" value="90" />
+      </div>
+      <div class="modal-footer">
+        <button class="pill-btn" id="closeCustomBtn">取消</button>
+        <button class="btn-save" id="confirmCustomBtn">确认记录</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'zhenzhen_board_v2';
+    const weekMap = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+
+    const dateKey = (d = new Date()) =>
+      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+    const parseDateKey = (key) => new Date(`${key}T12:00:00`);
+    const formatTime = (ts) => {
+      const d = new Date(ts);
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    };
+
+    const defaultState = () => ({
+      config: {
+        name: '真真',
+        birthDate: '',
+        avatarDataUrl: '',
+        milkMain: 150,
+        milkAlt: 120,
+        intervalHours: 2.5,
+        themeMode: 'auto' // 'auto' | 'light' | 'dark'
+      },
+      days: {}
+    });
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return {
+          config: { ...defaultState().config, ...(parsed.config || {}) },
+          days: parsed.days || {}
+        };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    let state = loadState();
+    let selectedKey = dateKey();
+    let activeTab = 'milk'; // 'milk' | 'poop'
+    let lastAction = null; // { dayKey, id }
+    let undoTimer = null;
+    let draftConfig = null;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function ensureDay(key) {
+      if (!state.days[key]) state.days[key] = { events: [], adDoneAt: null };
+      return state.days[key];
+    }
+
+    function applyTheme() {
+      const mode = state.config.themeMode || 'auto';
+      let isDark = false;
+      if (mode === 'dark') isDark = true;
+      else if (mode === 'auto') {
+        const h = new Date().getHours();
+        isDark = h >= 19 || h < 7;
+      }
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    }
+
+    function showToast(text) {
+      const el = document.getElementById('toast');
+      el.textContent = text;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 1800);
+    }
+
+    function armUndo(dayKey, id) {
+      lastAction = { dayKey, id };
+      document.getElementById('undoBtn').classList.add('active');
+      clearTimeout(undoTimer);
+      undoTimer = setTimeout(() => {
+        lastAction = null;
+        document.getElementById('undoBtn').classList.remove('active');
+      }, 30000);
+    }
+
+    function addEvent(type, value, label) {
+      const key = selectedKey;
+      const day = ensureDay(key);
+      const now = Date.now();
+      const ev = {
+        id: `${now}_${Math.random().toString(36).slice(2, 6)}`,
+        type,
+        value,
+        label,
+        ts: now
+      };
+      day.events.push(ev);
+      if (type === 'ad') day.adDoneAt = now;
+      saveState();
+      armUndo(key, ev.id);
+      if (type === 'milk') activeTab = 'milk';
+      if (type === 'poop') activeTab = 'poop';
+      render();
+      showToast(`已记录：${label}`);
+    }
+
+    function undoLast() {
+      if (!lastAction) return;
+      const { dayKey, id } = lastAction;
+      const day = ensureDay(dayKey);
+      const target = day.events.find(e => e.id === id);
+      if (target) {
+        day.events = day.events.filter(e => e.id !== id);
+        if (target.type === 'ad') {
+          const prevAd = day.events.filter(e => e.type === 'ad').slice(-1)[0];
+          day.adDoneAt = prevAd ? prevAd.ts : null;
+        }
+        saveState();
+        showToast('已撤销上一条记录');
+      }
+      lastAction = null;
+      document.getElementById('undoBtn').classList.remove('active');
+      render();
+    }
+
+    function getLatestMilkTs() {
+      const keys = Object.keys(state.days).sort().reverse();
+      for (const k of keys) {
+        const milk = (state.days[k].events || []).filter(e => e.type === 'milk');
+        if (milk.length > 0) {
+          milk.sort((a, b) => b.ts - a.ts);
+          return milk[0].ts;
+        }
+      }
+      return null;
+    }
+
+    function calcAgeText(birthDate) {
+      if (!birthDate) return '点击右上角设置出生日期';
+      const b = new Date(`${birthDate}T00:00:00`);
+      if (isNaN(b)) return '出生日期无效';
+      const days = Math.floor((Date.now() - b.getTime()) / 86400000);
+      if (days < 0) return '尚未出生';
+      const months = Math.floor(days / 30.4375);
+      return months >= 1 ? `${months} 个月 · 第 ${days + 1} 天` : `出生第 ${days + 1} 天`;
+    }
+
+    function render() {
+      applyTheme();
+      const now = new Date();
+      const todayK = dateKey(now);
+      const isToday = selectedKey === todayK;
+
+      document.getElementById('clock').textContent =
+        `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+      const selDate = parseDateKey(selectedKey);
+      document.getElementById('dateLabel').textContent =
+        `${selDate.getMonth() + 1}月${selDate.getDate()}日 ${weekMap[selDate.getDay()]}`;
+      document.getElementById('nextDayBtn').disabled = isToday;
+      document.getElementById('todayBtn').classList.toggle('active', isToday);
+
+      // 档案
+      const { name, birthDate, avatarDataUrl, milkMain, milkAlt, intervalHours } = state.config;
+      document.getElementById('babyName').textContent = name || '真真';
+      document.getElementById('babyAge').textContent = calcAgeText(birthDate);
+      const avatarEl = document.getElementById('avatarFrame');
+      if (avatarDataUrl) {
+        avatarEl.innerHTML = `<img src="${avatarDataUrl}" alt="${name || '真真'}" />`;
+      } else {
+        avatarEl.textContent = (name || '真').slice(0, 1);
+      }
+
+      // 按钮文字
+      document.getElementById('milkMainBtn').textContent = `+${milkMain} ml`;
+      document.getElementById('milkAltBtn').textContent = `+${milkAlt} ml`;
+
+      // 当日数据
+      const day = ensureDay(selectedKey);
+      const milkEvents = day.events.filter(e => e.type === 'milk').sort((a, b) => a.ts - b.ts);
+      const poopEvents = day.events.filter(e => e.type === 'poop').sort((a, b) => a.ts - b.ts);
+      const milkTotal = milkEvents.reduce((sum, e) => sum + Number(e.value || 0), 0);
+
+      // AD 整卡变色
+      const adCard = document.getElementById('adCard');
+      const adStatus = document.getElementById('adStatus');
+      if (day.adDoneAt) {
+        adCard.classList.add('done');
+        adStatus.textContent = `${formatTime(day.adDoneAt)} 已完成`;
+      } else {
+        adCard.classList.remove('done');
+        adStatus.textContent = isToday ? '点击打卡' : '未打卡';
+      }
+
+      // 距上次喂奶 + 进度条
+      const latestMilkTs = getLatestMilkTs();
+      const targetHrs = Number(intervalHours || 2.5);
+      document.getElementById('elapsedTarget').textContent = `目标 ${targetHrs} 小时`;
+      const elapsedEl = document.getElementById('elapsedValue');
+      const fillEl = document.getElementById('progressFill');
+      if (latestMilkTs) {
+        const elapsedMins = Math.max(0, Math.floor((Date.now() - latestMilkTs) / 60000));
+        const h = Math.floor(elapsedMins / 60);
+        const m = elapsedMins % 60;
+        elapsedEl.textContent = h > 0 ? `${h} 小时 ${m} 分` : `${m} 分钟`;
+        const pct = Math.min(100, (elapsedMins / (targetHrs * 60)) * 100);
+        const overdue = elapsedMins >= targetHrs * 60;
+        elapsedEl.classList.toggle('overdue', overdue);
+        fillEl.classList.toggle('overdue', overdue);
+        fillEl.style.width = `${pct}%`;
+      } else {
+        elapsedEl.textContent = '暂无记录';
+        elapsedEl.classList.remove('overdue');
+        fillEl.classList.remove('overdue');
+        fillEl.style.width = '0%';
+      }
+
+      // 双卡统计
+      const prefix = isToday ? '今日' : '当日';
+      document.getElementById('milkTabLabel').textContent = `${prefix}喂奶总量`;
+      document.getElementById('poopTabLabel').textContent = `${prefix}便便`;
+      document.getElementById('milkTotal').textContent = milkTotal;
+      document.getElementById('milkCountSub').textContent = `${milkEvents.length} 次`;
+      document.getElementById('poopCount').textContent = poopEvents.length;
+
+      document.getElementById('milkTabCard').classList.toggle('active', activeTab === 'milk');
+      document.getElementById('poopTabCard').classList.toggle('active', activeTab === 'poop');
+
+      // 明细列表
+      const listEl = document.getElementById('detailList');
+      const titleEl = document.getElementById('detailTitle');
+      const rows = activeTab === 'milk' ? milkEvents : poopEvents;
+      titleEl.textContent = activeTab === 'milk' ? '喂奶明细 · 按时间排序' : '便便明细 · 按时间排序';
+
+      if (rows.length === 0) {
+        listEl.innerHTML = `<div class="empty-state">${activeTab === 'milk' ? '这一天还没有喂奶记录' : '这一天还没有便便记录'}</div>`;
+      } else {
+        listEl.innerHTML = rows.map(ev => `
+          <div class="detail-row">
+            <span class="detail-time">${formatTime(ev.ts)}</span>
+            <span class="detail-val">${activeTab === 'milk' ? `${ev.value} ml` : '正常'}</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `真真带娃看板备份_${dateKey()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('已导出 JSON 备份');
+    }
+
+    // 交互绑定
+    document.getElementById('prevDayBtn').addEventListener('click', () => {
+      const d = parseDateKey(selectedKey);
+      d.setDate(d.getDate() - 1);
+      selectedKey = dateKey(d);
+      render();
+    });
+
+    document.getElementById('nextDayBtn').addEventListener('click', () => {
+      const d = parseDateKey(selectedKey);
+      d.setDate(d.getDate() + 1);
+      const nextK = dateKey(d);
+      if (nextK <= dateKey()) {
+        selectedKey = nextK;
+        render();
+      }
+    });
+
+    document.getElementById('todayBtn').addEventListener('click', () => {
+      selectedKey = dateKey();
+      render();
+    });
+
+    document.getElementById('milkTabCard').addEventListener('click', () => { activeTab = 'milk'; render(); });
+    document.getElementById('poopTabCard').addEventListener('click', () => { activeTab = 'poop'; render(); });
+
+    document.getElementById('milkMainBtn').addEventListener('click', () => {
+      const v = Number(state.config.milkMain || 150);
+      addEvent('milk', v, `奶 ${v}ml`);
+    });
+    document.getElementById('milkAltBtn').addEventListener('click', () => {
+      const v = Number(state.config.milkAlt || 120);
+      addEvent('milk', v, `奶 ${v}ml`);
+    });
+    document.getElementById('poopBtn').addEventListener('click', () => addEvent('poop', 1, '便便'));
+    document.getElementById('adCard').addEventListener('click', () => {
+      const day = ensureDay(selectedKey);
+      if (day.adDoneAt) return showToast('当天维生素 AD 已完成');
+      addEvent('ad', 1, '维生素 AD');
+    });
+    document.getElementById('undoBtn').addEventListener('click', undoLast);
+    document.getElementById('exportBtn').addEventListener('click', exportBackup);
+    document.getElementById('modalExportBtn').addEventListener('click', exportBackup);
+
+    // 补记弹窗
+    const customModal = document.getElementById('customModal');
+    const closeCustom = () => customModal.classList.remove('open');
+    document.getElementById('customBtn').addEventListener('click', () => customModal.classList.add('open'));
+    document.getElementById('closeCustomBtn').addEventListener('click', closeCustom);
+    document.getElementById('closeCustomX').addEventListener('click', closeCustom);
+    document.getElementById('confirmCustomBtn').addEventListener('click', () => {
+      const v = Number(document.getElementById('inputCustomMl').value);
+      if (!v || v <= 0) return;
+      closeCustom();
+      addEvent('milk', v, `补记 ${v}ml`);
+    });
+
+    // 设置弹窗
+    const settingsModal = document.getElementById('settingsModal');
+    const closeSettings = () => settingsModal.classList.remove('open');
+
+    function syncDraftUI() {
+      document.getElementById('valMilkMain').textContent = `${draftConfig.milkMain} ml`;
+      document.getElementById('valMilkAlt').textContent = `${draftConfig.milkAlt} ml`;
+      document.getElementById('valInterval').textContent = `${draftConfig.intervalHours} 小时`;
+      document.querySelectorAll('#themeSegmented button').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mode === draftConfig.themeMode);
+      });
+    }
+
+    document.getElementById('settingsBtn').addEventListener('click', () => {
+      draftConfig = { ...state.config };
+      document.getElementById('inputName').value = draftConfig.name || '';
+      document.getElementById('inputBirth').value = draftConfig.birthDate || '';
+      syncDraftUI();
+      settingsModal.classList.add('open');
+    });
+
+    document.getElementById('closeSettingsBtn').addEventListener('click', closeSettings);
+    document.getElementById('closeSettingsX').addEventListener('click', closeSettings);
+
+    document.querySelectorAll('[data-step]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.step;
+        const delta = Number(btn.dataset.delta);
+        if (key === 'intervalHours') {
+          draftConfig.intervalHours = Math.max(0.5, Math.min(8, Number((draftConfig.intervalHours + delta).toFixed(1))));
+        } else {
+          draftConfig[key] = Math.max(10, Math.min(500, Number(draftConfig[key]) + delta));
+        }
+        syncDraftUI();
+      });
+    });
+
+    document.querySelectorAll('#themeSegmented button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        draftConfig.themeMode = btn.dataset.mode;
+        syncDraftUI();
+      });
+    });
+
+    document.getElementById('uploadAvatarBtn').addEventListener('click', () => {
+      document.getElementById('inputAvatar').click();
+    });
+
+    document.getElementById('inputAvatar').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        draftConfig.avatarDataUrl = reader.result;
+        showToast('头像已载入，点保存生效');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('clearAvatarBtn').addEventListener('click', () => {
+      draftConfig.avatarDataUrl = '';
+      showToast('已清除头像，点保存生效');
+    });
+
+    document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+      draftConfig.name = document.getElementById('inputName').value.trim() || '真真';
+      draftConfig.birthDate = document.getElementById('inputBirth').value;
+      state.config = { ...draftConfig };
+      saveState();
+      closeSettings();
+      render();
+      showToast('设置已保存');
+    });
+
+    document.getElementById('resetDayBtn').addEventListener('click', () => {
+      if (!confirm('确定清空当前日期的所有记录？')) return;
+      state.days[selectedKey] = { events: [], adDoneAt: null };
+      lastAction = null;
+      document.getElementById('undoBtn').classList.remove('active');
+      saveState();
+      closeSettings();
+      render();
+      showToast('当前日期记录已清空');
+    });
+
+    render();
+    setInterval(render, 30000);
+  </script>
+</body>
+</html>
