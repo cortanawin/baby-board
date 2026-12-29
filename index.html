@@ -9,11 +9,11 @@
   <title>真真 · 家庭带娃看板</title>
   <style>
     :root {
-      /* 暖宣纸陶土（日间默认） */
+      /* 暖宣纸陶土（日间） */
       --bg: #F7F5F0;
       --surface: #FFFFFF;
       --surface-subtle: #FAF8F4;
-      --border: #E4DFD5;ƒ
+      --border: #E4DFD5;
       --text: #1E1D1A;
       --text-secondary: #6E6A61;
       --text-muted: #9C978C;
@@ -170,10 +170,10 @@
 
     .pill-btn:active { transform: scale(0.97); }
 
-    /* 主体：方案1 杂志分栏 */
+    /* 主体：分栏版式 */
     .main {
       display: grid;
-      grid-template-columns: 33% 1fr;
+      grid-template-columns: 32% 1fr;
       gap: 18px;
       min-height: 0;
     }
@@ -195,14 +195,14 @@
     }
 
     .portrait-card {
-      padding: 18px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
       min-height: 0;
     }
 
-   .avatar-frame {
+    .avatar-frame {
       flex: 1;
       min-height: 160px;
       border-radius: 16px;
@@ -295,7 +295,7 @@
       color: var(--sage);
     }
 
-    /* 右栏：优先级重排 */
+    /* 右栏 */
     .right-col {
       display: grid;
       grid-template-rows: auto auto 1fr;
@@ -303,7 +303,7 @@
       min-height: 0;
     }
 
-    /* 第一优先级：距上次喂奶 + 2.5h 进度条 */
+    /* 距上次喂奶 */
     .elapsed-card {
       padding: 20px 24px;
       display: flex;
@@ -359,7 +359,7 @@
 
     .progress-fill.overdue { background: var(--danger); }
 
-    /* 双卡统计（可点击展开明细） */
+    /* 双卡统计 */
     .summary-row {
       display: grid;
       grid-template-columns: 1.25fr 1fr;
@@ -389,6 +389,7 @@
       display: flex;
       align-items: baseline;
       gap: 10px;
+      flex-wrap: wrap;
     }
 
     .summary-value {
@@ -411,7 +412,7 @@
       margin-left: 2px;
     }
 
-    /* 可滑动明细区（无删除键，防误触） */
+    /* 纵向滑动明细区 */
     .detail-card {
       padding: 18px 22px;
       display: flex;
@@ -484,18 +485,18 @@
       font-size: 15px;
     }
 
-    /* 底部超大操作栏 */
+    /* 底部操作栏 */
     .dock {
       display: grid;
-      grid-template-columns: 1.35fr 1.15fr 1fr 0.85fr auto;
+      grid-template-columns: 1.1fr 1.1fr 1.1fr 1fr 0.85fr auto;
       gap: 12px;
     }
 
     .action-btn {
-      height: 70px;
+      height: 68px;
       border-radius: var(--radius-md);
       border: 1px solid transparent;
-      font-size: 21px;
+      font-size: 20px;
       font-weight: 700;
       cursor: pointer;
       display: flex;
@@ -512,6 +513,18 @@
       background: var(--accent-soft);
       color: var(--accent);
       border-color: var(--accent-border);
+    }
+
+    .btn-breast {
+      background: #F2DCD3;
+      color: #9E4626;
+      border-color: #E2BBAF;
+    }
+
+    [data-theme="dark"] .btn-breast {
+      background: #33211A;
+      color: #E2A086;
+      border-color: #593527;
     }
 
     .btn-poop {
@@ -559,12 +572,12 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease, transform 0.2s ease;
-      z-index: 60;
+      z-index: 90;
     }
 
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    /* 设置 & 补记弹窗 */
+    /* 弹窗基底 */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -741,14 +754,70 @@
 
     [data-theme="dark"] .btn-save { color: #18140E; }
 
+    /* 母乳时间选择器专用样式 */
+    .breast-options {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 8px 0;
+    }
+
+    .breast-opt-btn {
+      height: 52px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .breast-opt-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .breast-stepper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      margin: 10px 0;
+    }
+
+    .breast-stepper .big-num {
+      font-size: 36px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      min-width: 130px;
+      text-align: center;
+    }
+
+    .breast-stepper button {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-size: 24px;
+      font-weight: 600;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
     @media (max-width: 900px) {
       html, body { overflow: auto; }
       .app { height: auto; min-height: 100dvh; }
       .main { grid-template-columns: 1fr; }
       .left-col { grid-template-rows: auto auto; }
       .avatar-frame { min-height: 220px; }
-      .dock { grid-template-columns: 1fr 1fr; }
-      .btn-undo { grid-column: span 2; height: 52px; }
+      .dock { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+      .btn-undo { grid-column: span 3; height: 50px; }
       .setting-row { flex-direction: column; align-items: stretch; gap: 6px; }
       .setting-input, .stepper, .segmented { width: 100%; }
     }
@@ -786,7 +855,7 @@
         <div class="card ad-card" id="adCard">
           <div>
             <div class="ad-title">维生素 AD</div>
-            <div class="ad-status" id="adStatus">未打卡</div>
+            <div class="ad-status" id="adStatus">点击打卡</div>
           </div>
           <div class="ad-badge" id="adBadge">✓</div>
         </div>
@@ -811,7 +880,7 @@
             <div class="summary-value-row">
               <span class="summary-value" id="milkTotal">0</span>
               <span class="summary-unit">ml</span>
-              <span class="summary-sub" id="milkCountSub">0 次</span>
+              <span class="summary-sub" id="milkCountSub">0 次 · 母乳 0 min</span>
             </div>
           </div>
           <div class="card summary-card" id="poopTabCard">
@@ -825,7 +894,7 @@
 
         <div class="card detail-card">
           <div class="detail-head">
-            <div class="detail-title" id="detailTitle">喂奶明细 · 按时间排序</div>
+            <div class="detail-title" id="detailTitle">喂奶明细</div>
             <div class="detail-hint">上下滑动查看</div>
           </div>
           <div class="detail-list" id="detailList"></div>
@@ -836,6 +905,7 @@
     <footer class="dock">
       <button class="action-btn btn-milk-main" id="milkMainBtn">+150 ml</button>
       <button class="action-btn btn-milk-alt" id="milkAltBtn">+120 ml</button>
+      <button class="action-btn btn-breast" id="breastBtn">母乳</button>
       <button class="action-btn btn-poop" id="poopBtn">记便便</button>
       <button class="action-btn btn-custom" id="customBtn">补记</button>
       <button class="action-btn btn-undo" id="undoBtn">撤销</button>
@@ -843,6 +913,48 @@
   </div>
 
   <div class="toast" id="toast"></div>
+
+  <!-- 母乳选择弹窗 -->
+  <div class="modal-backdrop" id="breastModal">
+    <div class="modal" style="width:min(440px, 100%);">
+      <div class="modal-header">
+        <h3>记录母乳时长</h3>
+        <button class="close-x" id="closeBreastX">×</button>
+      </div>
+      <div class="breast-options">
+        <button type="button" class="breast-opt-btn" data-min="5">5 min</button>
+        <button type="button" class="breast-opt-btn" data-min="10">10 min</button>
+        <button type="button" class="breast-opt-btn" data-min="15">15 min</button>
+      </div>
+      <div class="breast-stepper">
+        <button type="button" id="breastDecBtn">−</button>
+        <div class="big-num"><span id="breastTimeNum">10</span> <span style="font-size:18px;font-weight:600;">分钟</span></div>
+        <button type="button" id="breastIncBtn">+</button>
+      </div>
+      <div class="modal-footer" style="margin-top:8px;">
+        <button class="pill-btn" id="closeBreastBtn">取消</button>
+        <button class="btn-save" id="confirmBreastBtn">确认记录</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 补记瓶喂弹窗 -->
+  <div class="modal-backdrop" id="customModal">
+    <div class="modal" style="width:min(420px, 100%);">
+      <div class="modal-header">
+        <h3>补记喂奶 (ml)</h3>
+        <button class="close-x" id="closeCustomX">×</button>
+      </div>
+      <div class="setting-row">
+        <label>奶量 (ml)</label>
+        <input class="setting-input" id="inputCustomMl" type="number" min="10" max="500" step="10" value="90" />
+      </div>
+      <div class="modal-footer">
+        <button class="pill-btn" id="closeCustomBtn">取消</button>
+        <button class="btn-save" id="confirmCustomBtn">确认记录</button>
+      </div>
+    </div>
+  </div>
 
   <!-- 设置面板 -->
   <div class="modal-backdrop" id="settingsModal">
@@ -923,26 +1035,8 @@
     </div>
   </div>
 
-  <!-- 补记弹窗 -->
-  <div class="modal-backdrop" id="customModal">
-    <div class="modal" style="width:min(420px, 100%);">
-      <div class="modal-header">
-        <h3>补记喂奶 (ml)</h3>
-        <button class="close-x" id="closeCustomX">×</button>
-      </div>
-      <div class="setting-row">
-        <label>奶量 (ml)</label>
-        <input class="setting-input" id="inputCustomMl" type="number" min="10" max="500" step="10" value="90" />
-      </div>
-      <div class="modal-footer">
-        <button class="pill-btn" id="closeCustomBtn">取消</button>
-        <button class="btn-save" id="confirmCustomBtn">确认记录</button>
-      </div>
-    </div>
-  </div>
-
   <script>
-    const STORAGE_KEY = 'zhenzhen_board_v2';
+    const STORAGE_KEY = 'zhenzhen_board_v3_bm';
     const weekMap = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
 
     const dateKey = (d = new Date()) =>
@@ -962,7 +1056,7 @@
         milkMain: 150,
         milkAlt: 120,
         intervalHours: 2.5,
-        themeMode: 'auto' // 'auto' | 'light' | 'dark'
+        themeMode: 'auto'
       },
       days: {}
     });
@@ -983,10 +1077,11 @@
 
     let state = loadState();
     let selectedKey = dateKey();
-    let activeTab = 'milk'; // 'milk' | 'poop'
-    let lastAction = null; // { dayKey, id }
+    let activeTab = 'milk';
+    let lastAction = null;
     let undoTimer = null;
     let draftConfig = null;
+    let selectedBreastMin = 10;
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -1026,15 +1121,16 @@
       }, 30000);
     }
 
-    function addEvent(type, value, label) {
+    function addEvent(type, value, label, isBreast = false) {
       const key = selectedKey;
       const day = ensureDay(key);
       const now = Date.now();
       const ev = {
         id: `${now}_${Math.random().toString(36).slice(2, 6)}`,
-        type,
+        type, // 'milk' | 'poop' | 'ad'
         value,
         label,
+        isBreast,
         ts: now
       };
       day.events.push(ev);
@@ -1114,7 +1210,7 @@
         avatarEl.textContent = (name || '真').slice(0, 1);
       }
 
-      // 按钮文字
+      // 按钮
       document.getElementById('milkMainBtn').textContent = `+${milkMain} ml`;
       document.getElementById('milkAltBtn').textContent = `+${milkAlt} ml`;
 
@@ -1122,7 +1218,9 @@
       const day = ensureDay(selectedKey);
       const milkEvents = day.events.filter(e => e.type === 'milk').sort((a, b) => a.ts - b.ts);
       const poopEvents = day.events.filter(e => e.type === 'poop').sort((a, b) => a.ts - b.ts);
-      const milkTotal = milkEvents.reduce((sum, e) => sum + Number(e.value || 0), 0);
+
+      const bottleTotal = milkEvents.filter(e => !e.isBreast).reduce((sum, e) => sum + Number(e.value || 0), 0);
+      const breastTotalMin = milkEvents.filter(e => e.isBreast).reduce((sum, e) => sum + Number(e.value || 0), 0);
 
       // AD 整卡变色
       const adCard = document.getElementById('adCard');
@@ -1135,7 +1233,7 @@
         adStatus.textContent = isToday ? '点击打卡' : '未打卡';
       }
 
-      // 距上次喂奶 + 进度条
+      // 距上次喂奶
       const latestMilkTs = getLatestMilkTs();
       const targetHrs = Number(intervalHours || 2.5);
       document.getElementById('elapsedTarget').textContent = `目标 ${targetHrs} 小时`;
@@ -1158,12 +1256,12 @@
         fillEl.style.width = '0%';
       }
 
-      // 双卡统计
+      // 统计卡
       const prefix = isToday ? '今日' : '当日';
       document.getElementById('milkTabLabel').textContent = `${prefix}喂奶总量`;
       document.getElementById('poopTabLabel').textContent = `${prefix}便便`;
-      document.getElementById('milkTotal').textContent = milkTotal;
-      document.getElementById('milkCountSub').textContent = `${milkEvents.length} 次`;
+      document.getElementById('milkTotal').textContent = bottleTotal;
+      document.getElementById('milkCountSub').textContent = `${milkEvents.length} 次${breastTotalMin > 0 ? ` · 母乳 ${breastTotalMin} min` : ''}`;
       document.getElementById('poopCount').textContent = poopEvents.length;
 
       document.getElementById('milkTabCard').classList.toggle('active', activeTab === 'milk');
@@ -1181,7 +1279,7 @@
         listEl.innerHTML = rows.map(ev => `
           <div class="detail-row">
             <span class="detail-time">${formatTime(ev.ts)}</span>
-            <span class="detail-val">${activeTab === 'milk' ? `${ev.value} ml` : '正常'}</span>
+            <span class="detail-val">${activeTab === 'milk' ? (ev.isBreast ? `母乳 ${ev.value} min` : `${ev.value} ml`) : '正常'}</span>
           </div>
         `).join('');
       }
@@ -1226,11 +1324,11 @@
 
     document.getElementById('milkMainBtn').addEventListener('click', () => {
       const v = Number(state.config.milkMain || 150);
-      addEvent('milk', v, `奶 ${v}ml`);
+      addEvent('milk', v, `瓶喂 ${v}ml`);
     });
     document.getElementById('milkAltBtn').addEventListener('click', () => {
       const v = Number(state.config.milkAlt || 120);
-      addEvent('milk', v, `奶 ${v}ml`);
+      addEvent('milk', v, `瓶喂 ${v}ml`);
     });
     document.getElementById('poopBtn').addEventListener('click', () => addEvent('poop', 1, '便便'));
     document.getElementById('adCard').addEventListener('click', () => {
@@ -1242,6 +1340,48 @@
     document.getElementById('exportBtn').addEventListener('click', exportBackup);
     document.getElementById('modalExportBtn').addEventListener('click', exportBackup);
 
+    // 母乳时长弹窗
+    const breastModal = document.getElementById('breastModal');
+    const closeBreast = () => breastModal.classList.remove('open');
+
+    function syncBreastUI() {
+      document.getElementById('breastTimeNum').textContent = selectedBreastMin;
+      document.querySelectorAll('.breast-opt-btn').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.min) === selectedBreastMin);
+      });
+    }
+
+    document.getElementById('breastBtn').addEventListener('click', () => {
+      selectedBreastMin = 10;
+      syncBreastUI();
+      breastModal.classList.add('open');
+    });
+
+    document.getElementById('closeBreastBtn').addEventListener('click', closeBreast);
+    document.getElementById('closeBreastX').addEventListener('click', closeBreast);
+
+    document.querySelectorAll('.breast-opt-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedBreastMin = Number(btn.dataset.min);
+        syncBreastUI();
+      });
+    });
+
+    document.getElementById('breastDecBtn').addEventListener('click', () => {
+      selectedBreastMin = Math.max(1, selectedBreastMin - 1);
+      syncBreastUI();
+    });
+
+    document.getElementById('breastIncBtn').addEventListener('click', () => {
+      selectedBreastMin = Math.min(90, selectedBreastMin + 1);
+      syncBreastUI();
+    });
+
+    document.getElementById('confirmBreastBtn').addEventListener('click', () => {
+      closeBreast();
+      addEvent('milk', selectedBreastMin, `母乳 ${selectedBreastMin}min`, true);
+    });
+
     // 补记弹窗
     const customModal = document.getElementById('customModal');
     const closeCustom = () => customModal.classList.remove('open');
@@ -1252,7 +1392,7 @@
       const v = Number(document.getElementById('inputCustomMl').value);
       if (!v || v <= 0) return;
       closeCustom();
-      addEvent('milk', v, `补记 ${v}ml`);
+      addEvent('milk', v, `瓶喂 ${v}ml`);
     });
 
     // 设置弹窗
